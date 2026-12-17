@@ -41,3 +41,21 @@ void log_fail(const char *msg)
     write(1, msg, strlen(msg));
     write(1, "\n", 1);
 }
+
+void write_number(int fd, int value)
+{
+    char buffer[16];
+    unsigned int number;
+    int position;
+
+    position = sizeof(buffer);
+    number = value < 0 ? (unsigned int)(-(value + 1)) + 1 :
+             (unsigned int)value;
+    do {
+        buffer[--position] = (char)('0' + number % 10);
+        number /= 10;
+    } while (number);
+    if (value < 0)
+        buffer[--position] = '-';
+    write(fd, buffer + position, sizeof(buffer) - (size_t)position);
+}

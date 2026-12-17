@@ -35,7 +35,7 @@ SYSROOT_ROOT = ../../root
 SRCS = src/main.c src/log.c src/service.c
 OBJS = $(patsubst src/%.c,build/%.o,$(SRCS))
 
-LEBINIT_SRCS = src/lebinit/main.c
+LEBINIT_SRCS = src/lebinit/main.c src/service.c src/log.c
 LEBINIT_OBJS = $(patsubst src/%.c,build/%.o,$(LEBINIT_SRCS))
 
 BINDIR = bin

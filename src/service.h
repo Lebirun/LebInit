@@ -1,7 +1,10 @@
 #ifndef LEBINIT_SERVICE_H
 #define LEBINIT_SERVICE_H
 
-#define SHELL_PATH "/bin/lsh"
+#include <signal.h>
+#include <time.h>
+
+#define SHELL_PATH "/bin/sh"
 #define GETTY_PATH "/sbin/getty"
 #define SERVICES_DIR "/etc/lebinit/services"
 
@@ -17,10 +20,16 @@
 #define SVC_INSTANCES_AUTO  1
 
 typedef struct {
+    int pid;
+    time_t deadline;
+} service_process_t;
+
+typedef struct {
     char *name;
     char *description;
     char *exec_start;
     char *exec_stop;
+    char *working_directory;
     char *after;
     char *before;
     char *start_msg;
@@ -28,27 +37,26 @@ typedef struct {
     int type;
     int restart;
     int restart_delay;
+    int start_timeout;
+    int stop_timeout;
     int instances;
-    int *instance_pids;
+    service_process_t process;
+    service_process_t *instance_processes;
     int *start_order;
     int instance_count;
-    int pid;
-    int loaded;
     int started;
-    int failed;
     int silent;
+    int enabled;
     int console;
 } lservice_t;
 
-int get_num_consoles(void);
-
-int services_load(lservice_t **out_svcs);
-void services_free(lservice_t *svcs, int count);
-int service_start(lservice_t *svc);
-void service_stop(lservice_t *svc);
-void services_start_all(lservice_t *svcs, int count);
+int services_load(lservice_t **out_svcs, int *invalid);
+int service_check_file(const char *path);
+void services_free(lservice_t *svcs);
+void services_start_all(lservice_t *svcs, int count,
+                        const volatile sig_atomic_t *power_action);
 void services_stop_all(lservice_t *svcs, int count);
-int service_check_respawn(lservice_t *svcs, int count, int dead_pid);
-void services_ensure_instances(lservice_t *svcs, int count);
+void services_reap(lservice_t *svcs, int count, int pid, int status);
+time_t services_update(lservice_t *svcs, int count);
 
 #endif
